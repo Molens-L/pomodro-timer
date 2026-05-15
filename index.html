@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄钟</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #e8ecf1;
+      user-select: none;
+    }
+
+    .container {
+      width: 400px;
+      background: #f4f5f7;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    }
+
+    /* ---- 顶部导航栏 ---- */
+    .header {
+      background: #545454;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #00bada;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .header-title {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* ---- 主体内容 ---- */
+    .body-content {
+      padding: 28px 30px 24px;
+    }
+
+    /* ---- 计时圆环 ---- */
+    .timer-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .timer-circle {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 5px solid #e0e4ea;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #fff;
+      transition: border-color 0.4s, box-shadow 0.4s;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .timer-circle.state-focus {
+      border-color: #ffb264;
+      box-shadow: 0 2px 20px rgba(255,178,100,0.25);
+    }
+
+    .timer-circle.state-shortBreak {
+      border-color: #39d77a;
+      box-shadow: 0 2px 20px rgba(57,215,122,0.25);
+    }
+
+    .timer-circle.state-longBreak {
+      border-color: #2295c1;
+      box-shadow: 0 2px 20px rgba(34,149,193,0.25);
+    }
+
+    .timer-text {
+      font-size: 48px;
+      font-weight: 700;
+      color: #333;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .timer-label {
+      font-size: 13px;
+      color: #999;
+      margin-top: 8px;
+      letter-spacing: 2px;
+    }
+
+    /* ---- 进度圆点 ---- */
+    .rounds {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #dde1e8;
+      transition: all 0.3s;
+    }
+
+    .dot.filled.state-focus { background: #ffb264; }
+    .dot.filled.state-shortBreak { background: #39d77a; }
+    .dot.filled.state-longBreak { background: #2295c1; }
+
+    /* ---- 三色模式卡片 ---- */
+    .mode-cards {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .mode-card {
+      flex: 1;
+      padding: 14px 8px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+      border: 2px solid #e8ecf1;
+      transition: all 0.3s;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .mode-card .card-time {
+      font-size: 20px;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 4px;
+    }
+
+    .mode-card .card-label {
+      font-size: 11px;
+      color: #aaa;
+      letter-spacing: 1px;
+    }
+
+    .mode-card.active.focus {
+      border-color: #ffb264;
+      background: #fff9f3;
+    }
+    .mode-card.active.focus .card-time { color: #e8963d; }
+    .mode-card.active.focus .card-label { color: #e8963d; }
+
+    .mode-card.active.shortBreak {
+      border-color: #39d77a;
+      background: #f6fdf8;
+    }
+    .mode-card.active.shortBreak .card-time { color: #2cb864; }
+    .mode-card.active.shortBreak .card-label { color: #2cb864; }
+
+    .mode-card.active.longBreak {
+      border-color: #2295c1;
+      background: #f4fafd;
+    }
+    .mode-card.active.longBreak .card-time { color: #1d7fa3; }
+    .mode-card.active.longBreak .card-label { color: #1d7fa3; }
+
+    /* ---- 控制按钮 ---- */
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    button {
+      padding: 12px 36px;
+      font-size: 15px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 2px;
+      transition: all 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-start {
+      background: #00bada;
+      color: #fff;
+    }
+    .btn-start:hover {
+      background: #00a5c2;
+    }
+
+    .btn-reset {
+      background: #e8ecf1;
+      color: #888;
+    }
+    .btn-reset:hover {
+      background: #dde1e8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部导航栏 -->
+    <div class="header">
+      <div class="header-icon">🍅</div>
+      <span class="header-title">番茄钟</span>
+    </div>
+
+    <!-- 主体 -->
+    <div class="body-content">
+      <!-- 计时圆环 -->
+      <div class="timer-section">
+        <div class="timer-circle state-focus" id="timerCircle">
+          <span class="timer-text" id="timerText">25:00</span>
+          <span class="timer-label" id="status">专 注</span>
+        </div>
+      </div>
+
+      <!-- 进度圆点 -->
+      <div class="rounds" id="rounds">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+      <!-- 三色模式卡片 -->
+      <div class="mode-cards">
+        <div class="mode-card active focus" id="cardFocus">
+          <div class="card-time">25:00</div>
+          <div class="card-label">专 注</div>
+        </div>
+        <div class="mode-card" id="cardShortBreak">
+          <div class="card-time">05:00</div>
+          <div class="card-label">短 休 息</div>
+        </div>
+        <div class="mode-card" id="cardLongBreak">
+          <div class="card-time">15:00</div>
+          <div class="card-label">长 休 息</div>
+        </div>
+      </div>
+
+      <!-- 控制按钮 -->
+      <div class="buttons">
+        <button class="btn-start" id="btnStart">开 始</button>
+        <button class="btn-reset" id="btnReset">重 置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
